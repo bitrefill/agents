@@ -111,7 +111,6 @@
     "com.nousresearch.hermes": {
       "servers": {
         "bitrefill": {
-          "trust": "untrusted",
           "costs": {
             "buy-products": {
               "credits": 1,

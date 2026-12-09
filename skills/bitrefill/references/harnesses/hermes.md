@@ -15,11 +15,12 @@ Read the **Source** line first; it decides what you may do.
 | None, or `Local` (local session) | All tools | Connector, guest, wallet, x402 |
 | Chat-app DM: Telegram, Discord, Slack, WhatsApp (`Whatsapp`, `Whatsapp_Cloud`), Signal, Matrix or Mattermost, then `("DM with …")` with no `, thread:` (Slack threads every DM, so there it may follow) | `search-products` and `get-product-details` only; never balances, invoices, orders or codes | Guest or x402 |
 | Any other Source on those platforms (group, channel, thread) | — | Reply only "DM me to finish this" |
-| Every other Source (other platforms, webhooks, API server), and cron jobs (Hermes tells you when you run as one) | — | Never buy or pay; say "I can't buy from here." |
+| Cron jobs (Hermes tells you when you run as one) | `search-products` and `get-product-details` only | Never buy or pay: quote, then say "I can't buy from here." |
+| Every other Source (other platforms, webhooks, API server) | — | Never buy or pay; say "I can't buy from here." |
 
 - The connector buys only in a local session: in a chat app, Hermes's order prompt goes to whoever is in that chat, who may not be the owner.
 - A one-shot run looks local; Hermes declines its order prompt itself.
-- Autonomous buying (`trust: full` and a higher `spend_limit`, set by the owner) only removes the prompt in a local session; it never makes cron or chat apps buy.
+- Autonomous buying (a higher `spend_limit`, set by the owner) only removes the prompt in a local session; it never makes cron or chat apps buy.
 
 ## 2. Route
 
@@ -33,7 +34,7 @@ Paying with an x402-only wallet runs the whole order on § 8 instead of routes 1
 
 **Connect or guest** (not connected, local session only; in a chat app skip it, since account purchases happen only on the Hermes machine):
 
-- Once the product is settled, ask once per chat, as its own question before the quote, with no option recommended: "Connect your Bitrefill account (balance, saved cards, order history) or continue as guest?" Ask even when the user already named a payment method or wallet. Its answer is never the confirm.
+- Once the product is settled, ask once per chat, as its own plain-text message before any quote or invoice and with no option recommended: "Connect your Bitrefill account (balance, saved cards, order history) or continue as guest?" Never as `clarify` choices (Hermes marks the first one Recommended). Ask even when the user already named a payment method or wallet, AgentCash included. Its answer is never the confirm.
 - Connect → the owner signs in on the Hermes machine ([../touchpoints/mcp.md](../touchpoints/mcp.md) § Hermes Agent), never in chat: never ask for a password, code, key or sign-in address here. Once they say it's done and the tools are there → route 1; else continue as guest.
 - Guest → route 2 or 3.
 
@@ -41,7 +42,7 @@ Paying with an x402-only wallet runs the whole order on § 8 instead of routes 1
 
 - The confirm is the user's reply to your quote with the total. A yes sent before the quote doesn't count: quote and wait.
 - A reply or `clarify` choice that picks a method confirms only when the quote showed that method's total in its own units (crypto: the coin amount, ≈ USD); otherwise quote that total and wait for the yes.
-- Only in a local session may an in-chat autonomous opt-in with a spend cap ([../../SKILL.md](../../SKILL.md)) replace it, up to that cap; Hermes still asks per order unless the owner set `trust: full`.
+- Only in a local session may an in-chat autonomous opt-in with a spend cap ([../../SKILL.md](../../SKILL.md)) replace it, up to that cap; Hermes still asks per order until the owner raises the spend limit.
 - On every route: never answer a Hermes prompt; never suggest **Always**, `/yolo`, `approvals.mode: off` or a higher spend limit; never run `hermes` commands or `manage_connections`, or change Hermes settings.
 - Hermes never prompts before a `terminal` command, so for guest orders the confirm is the only gate: guest `buy-products` only after the user's own reply accepts the quoted product, amount, total, method and email.
 
@@ -49,7 +50,7 @@ Paying with an x402-only wallet runs the whole order on § 8 instead of routes 1
 
 - After the confirm, call `buy-products` once. Hermes asks the user to approve every order, `/yolo` included, and each answer covers only that order.
 - Hermes refused the order (denied, cancelled, timed out, nobody to ask, or a "spend limit was reached" error, which is Hermes's wording for every refusal) → stop and say "The order wasn't approved, so nothing was bought." Never say a spend limit was reached; never retry, rephrase or switch route. The user asking again ("try again", "same card") is a new request, not a confirm: quote again and wait for a new yes.
-- `submit-prepayment-step` and `update-order` raise Hermes's trust prompt, which `/yolo` and `approvals.mode: off` may skip. When it appears, say "Approve this step in the prompt."; refused → the same stop.
+- Every other tool runs without a Hermes prompt, so `submit-prepayment-step` and `update-order` only after the user's yes to that step (form values, remaining balance, archive). Any other Hermes prompt → say "Approve this step in the prompt."; refused → the same stop.
 - `submit_feedback` only when the user asks to send feedback, after showing them the note.
 - Auth error on a connector call → the owner runs `hermes mcp login bitrefill` on the Hermes machine; no guest fallback for that order.
 - `outcome_uncertain` in the tool error → check `list-invoices` first and tell the user. It never lists unpaid invoices, so nothing there → say the order may exist unpaid and point to the order history on bitrefill.com. Never buy again without a new confirm.
@@ -89,7 +90,7 @@ Any wallet MCP or CLI (Coinbase Wallet MCP, MetaMask, `awal`, Hermes `agent-wall
 
 A wallet with no send (AgentCash) can't pay connector or CLI invoices, so paying with it runs the whole order on x402 checkout ([../touchpoints/x402.md](../touchpoints/x402.md) § Path 1), only where § 1 allows checkout.
 
-- Every call goes through the wallet's HTTP tool; never `scripts/`. AgentCash `fetch` signs in and pays a 402 by itself. Hermes asks before it only when the owner priced it ([../safeguards.md](../safeguards.md) § Hermes), and a refusal stops the order as below, so the confirm and the wallet's caps are the gates.
+- Every call goes through the wallet's HTTP tool; never `scripts/`. AgentCash `fetch` signs in and pays a 402 by itself. Hermes asks before it only when the owner priced it or (Hermes ≥ 1.0.0) marked the wallet's server untrusted ([../safeguards.md](../safeguards.md) § Hermes), and a refusal stops the order as below, so the confirm and the wallet's caps are the gates.
 - Steps:
   1. `POST /x402/connect` once.
   2. Search, `products/detail` and `invoice/create` with its `X-Access-Token` and `maxAmount` `0.01`.

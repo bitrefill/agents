@@ -45,7 +45,7 @@ Before a release: `claude plugin validate .`. Its warning that this CLAUDE.md is
 ## Repository Structure
 
 ```
-plugin.json            # Portable identity, OpenAI metadata, Hermes server trust + per-order spend limit
+plugin.json            # Portable identity, OpenAI metadata, Hermes per-order spend limit
 mcp.json               # Portable MCP configuration
 .codex-plugin/
   plugin.json          # Codex compatibility fallback
