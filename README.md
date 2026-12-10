@@ -43,12 +43,17 @@ Cursor: copy this repo to `~/.cursor/plugins/local/bitrefill` and run **Develope
 
 ### Hermes Agent (plugin: skill + MCP)
 
-Hermes ≥ 0.22.3:
+Hermes ≥ 1.0.0:
 
 ```bash
 hermes plugins install bitrefill --enable
+hermes mcp login bitrefill
+```
+
+Hermes 0.22.3–0.23.x signs in with this line instead of `mcp login`:
+
+```bash
 hermes mcp add bitrefill --url https://api.bitrefill.com/mcp --auth oauth --connect-timeout 300
-hermes config set mcp_servers.bitrefill.trust untrusted
 ```
 
 ```mermaid
@@ -69,9 +74,18 @@ flowchart TD
   X --> D
 ```
 
-Every route quotes the total first and waits for your yes. In chat apps (Telegram, Discord…) the agent doesn't ask to connect and orders go the guest way.
+Every route quotes the total first and waits for your yes.
 
-`bitrefill` is the Hermes plugin catalog entry. The plugin marks the server untrusted so Hermes asks before every order; `mcp add` resets that, so run the last line only after it prints `Saved 'bitrefill'`. Root [`plugin.json`](plugin.json) + [`mcp.json`](mcp.json) give Hermes the skill and the connector; `mcp add` signs in with your Bitrefill account (OAuth; Hermes stores the tokens per profile). Sign in on the Hermes machine, not in chat; SSH and Hermes Desktop → [mcp.md](skills/bitrefill/references/touchpoints/mcp.md) § Hermes Agent. Connector purchases spend real money: Hermes asks before every order, also under `/yolo`, each answer covers only that order, and the connector never buys in cron or other unattended runs. That prompt comes from the plugin, so run `hermes mcp remove bitrefill` before you disable or remove it. Every chat of a signed-in profile (Telegram, Discord…) shares its Bitrefill account, so the skill buys with it only in a local session (CLI, TUI, Desktop); in a chat app it only searches and quotes from your account (never balances, orders or codes) and checks out as a guest. On the gateway, allow only yourself: Hermes's session search lets any allowed user read earlier sessions, codes included. Without sign-in the skill checks out as a guest by running `npx -y @bitrefill/cli@0.3.0` in the terminal (needs Node.js; downloads the CLI and its dependencies from npm into the npm cache; sends your email to api.bitrefill.com; keeps a guest token in `~/.config/bitrefill-cli/`; no Hermes prompt, since it only opens invoices you pay by link or crypto). Until you sign in, Hermes logs at startup that the `bitrefill` connector returned 401; that is expected. Hermes keeps tool results in its local session history, including a guest invoice's access token, which unlocks the code: treat that history as private. If the agent has a crypto wallet (a wallet MCP or CLI), the skill pays crypto invoices from it after your yes; a wallet that only pays x402 (AgentCash) runs the whole order on Bitrefill's x402 checkout instead, signed in with the wallet's address. That wallet's own approvals and caps decide whether it asks again, and in a chat app the yes comes from whoever is in the chat. Hardening for `terminal` and `execute_code` → [safeguards.md](skills/bitrefill/references/safeguards.md) § Hermes. Tools and their instructions come from Bitrefill's server at runtime, not from the installed commit; without the skill loaded, those instructions point the model at `https://www.bitrefill.com/agents/SKILL.md`. Tool results reach your model provider. Feedback sends Bitrefill the note with your account id, IP, user agent and country; the skill sends it only when you ask. The skill's wallet sign-in scripts are for other hosts. Host guide → [hermes.md](skills/bitrefill/references/harnesses/hermes.md). Bitrefill [Terms](https://www.bitrefill.com/terms/) and [Privacy Policy](https://www.bitrefill.com/privacy/) apply.
+`bitrefill` is the Hermes plugin catalog entry: root [`plugin.json`](plugin.json) + [`mcp.json`](mcp.json) give Hermes the skill and the Bitrefill connector.
+
+- **Approvals.** Each order is priced above the chat's spend limit, so Hermes asks before every order, also under `/yolo`, and each answer covers only that order. No other Bitrefill tool asks: searches, prices and order lookups run freely. Cron and other unattended runs never buy. That prompt comes from the plugin, so after `mcp add` run `hermes mcp remove bitrefill` before you disable or remove it.
+- **Sign-in.** `mcp login` (or `mcp add`) signs in with your Bitrefill account over OAuth, and Hermes stores the tokens per profile. Sign in on the Hermes machine, never in chat; SSH and Hermes Desktop → [mcp.md](skills/bitrefill/references/touchpoints/mcp.md) § Hermes Agent. Until you sign in, Hermes logs at startup that the `bitrefill` connector returned 401; that is expected.
+- **Chat apps.** Every chat of a signed-in profile (Telegram, Discord…) shares its Bitrefill account, so the skill buys with it only in a local session (CLI, TUI, Desktop). In a chat app it only searches and quotes from your account (never balances, orders or codes) and checks out as a guest. On the gateway, allow only yourself: Hermes's session search lets any allowed user read earlier sessions, codes included.
+- **Guest checkout.** Without sign-in the skill runs `npx -y @bitrefill/cli@0.3.0` in the terminal. It needs Node.js, downloads the CLI and its dependencies from npm into the npm cache, sends your email to api.bitrefill.com and keeps a guest token in `~/.config/bitrefill-cli/`. There is no Hermes prompt, since it only opens invoices you pay by link or crypto.
+- **Wallets.** If the agent has a crypto wallet (a wallet MCP or CLI), the skill pays crypto invoices from it after your yes; a wallet that only pays x402 (AgentCash) runs the whole order on Bitrefill's x402 checkout, signed in with the wallet's address. That wallet's own approvals and caps decide whether it asks again, and in a chat app the yes comes from whoever is in the chat. The skill's wallet sign-in scripts are for other hosts.
+- **Data.** Tool results reach your model provider and stay in Hermes's local session history, including a guest invoice's access token, which unlocks the code: treat that history as private. Tools and their instructions come from Bitrefill's server at runtime, not from the installed commit; without the skill loaded, they point the model at `https://www.bitrefill.com/agents/SKILL.md`. Feedback sends Bitrefill the note with your account id, IP, user agent and country, only when you ask.
+
+Hardening for `terminal` and `execute_code` → [safeguards.md](skills/bitrefill/references/safeguards.md) § Hermes. Host guide → [hermes.md](skills/bitrefill/references/harnesses/hermes.md). Bitrefill [Terms](https://www.bitrefill.com/terms/) and [Privacy Policy](https://www.bitrefill.com/privacy/) apply.
 
 ### skills CLI
 
