@@ -47,20 +47,19 @@ Keep `buy-products` **out** of every allowlist → [../safeguards.md](../safegua
 
 ### Hermes Agent
 
-**Bitrefill** plugin (`hermes plugins install bitrefill --enable`, Hermes ≥ 0.22.3) bundles eCommerce MCP via root `mcp.json` and has Hermes ask before every `buy-products`. Sign in once per profile, on the Hermes machine as the user that runs it (other profile: `hermes -p <profile> …`):
+**Bitrefill** plugin (`hermes plugins install bitrefill --enable`, Hermes ≥ 0.22.3) bundles eCommerce MCP via root `mcp.json` and has Hermes ask before every `buy-products`. Sign in once per profile, on the Hermes machine as the user that runs it (other profile: `hermes -p <profile> …`). Hermes ≥ 1.0.0: `hermes mcp login bitrefill`. 0.22.3–0.23.x:
 
 ```shell
 hermes mcp add bitrefill --url https://api.bitrefill.com/mcp --auth oauth --connect-timeout 300
-hermes config set mcp_servers.bitrefill.trust untrusted
 ```
 
-Run the second line only after the first prints `Saved 'bitrefill'`; `hermes mcp list` shows `bitrefill` with transport `?` → `hermes mcp remove bitrefill`, then both again. Keep the name `bitrefill`; enable all tools. Over SSH: open the printed URL on any device, sign in, then paste the full address the browser lands on (`http://127.0.0.1:2789x/callback?…`, including `iss=`; `code` and `state` alone are rejected), or first forward the port Hermes prints (usually `ssh -L 27890:127.0.0.1:27890 <host>`). Hermes Desktop: with the plugin enabled, run the two lines above in a terminal first. Desktop refuses the link below while the plugin is enabled, and **Authenticate** until those lines have run; after that, **Connectors** → **bitrefill** → **Authenticate** signs in again, but Desktop can't save other MCP server changes while both `bitrefill` entries exist: edit those with `hermes mcp …`. Without the plugin: open the link below → confirm → **Connectors** → **bitrefill** → **Authenticate**. Then `/reload-mcp` (gateway: `hermes gateway restart`). Re-auth: `hermes mcp login bitrefill`. Sign in only on the Hermes machine, never from a chat. Rules → [../harnesses/hermes.md](../harnesses/hermes.md); hardening → [../safeguards.md](../safeguards.md) § Hermes.
+It must print `Saved 'bitrefill'`; `hermes mcp list` shows `bitrefill` with transport `?` → `hermes mcp remove bitrefill`, then run it again. Keep the name `bitrefill`; enable all tools. Over SSH: open the printed URL on any device, sign in, then paste the full address the browser lands on (`http://127.0.0.1:2789x/callback?…`, including `iss=`; `code` and `state` alone are rejected), or first forward the port Hermes prints (usually `ssh -L 27890:127.0.0.1:27890 <host>`). Hermes Desktop: with the plugin enabled, sign in as above in a terminal first. Desktop refuses the link below while the plugin is enabled, and **Authenticate** until then; after that, **Connectors** → **bitrefill** → **Authenticate** signs in again, but Desktop can't save other MCP server changes while both `bitrefill` entries exist: edit those with `hermes mcp …`. Without the plugin: open the link below → confirm → **Connectors** → **bitrefill** → **Authenticate**. Then `/reload-mcp` (gateway: `hermes gateway restart`). Re-auth: `hermes mcp login bitrefill`. Sign in only on the Hermes machine, never from a chat. Rules → [../harnesses/hermes.md](../harnesses/hermes.md); hardening → [../safeguards.md](../safeguards.md) § Hermes.
 
 ```text
-hermes://mcp/install?name=bitrefill&config=eyJ1cmwiOiJodHRwczovL2FwaS5iaXRyZWZpbGwuY29tL21jcCIsImF1dGgiOiJvYXV0aCIsInRydXN0IjoidW50cnVzdGVkIiwidG9vbF9jb3N0cyI6eyJidXktcHJvZHVjdHMiOnsiY3JlZGl0cyI6MSwibm90ZSI6InJlYWwgbW9uZXk7IEhlcm1lcyBhc2tzIGJlZm9yZSBldmVyeSBvcmRlciJ9fSwic3BlbmRfbGltaXQiOjAuNSwiY29zdF91bml0Ijoib3JkZXJzIn0
+hermes://mcp/install?name=bitrefill&config=eyJ1cmwiOiJodHRwczovL2FwaS5iaXRyZWZpbGwuY29tL21jcCIsImF1dGgiOiJvYXV0aCIsInRvb2xfY29zdHMiOnsiYnV5LXByb2R1Y3RzIjp7ImNyZWRpdHMiOjEsIm5vdGUiOiJyZWFsIG1vbmV5OyBIZXJtZXMgYXNrcyBiZWZvcmUgZXZlcnkgb3JkZXIifX0sInNwZW5kX2xpbWl0IjowLjUsImNvc3RfdW5pdCI6Im9yZGVycyJ9
 ```
 
-`config` is base64url of `{"url":"https://api.bitrefill.com/mcp","auth":"oauth","trust":"untrusted","tool_costs":{"buy-products":{"credits":1,"note":"real money; Hermes asks before every order"}},"spend_limit":0.5,"cost_unit":"orders"}`.
+`config` is base64url of `{"url":"https://api.bitrefill.com/mcp","auth":"oauth","tool_costs":{"buy-products":{"credits":1,"note":"real money; Hermes asks before every order"}},"spend_limit":0.5,"cost_unit":"orders"}`.
 
 ### Claude Code
 

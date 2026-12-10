@@ -65,7 +65,7 @@ jobs:
       # The same check the Hermes plugin catalog runs at admission. The action and the Hermes
       # source are pinned to one release commit; bump both together.
       - name: Validate the plugin with Hermes
-        uses: NousResearch/hermes-agent/.github/actions/plugin-validate@8fc0374447313e276f6b9a2764bfc750190c966a # v0.23.4
+        uses: NousResearch/hermes-agent/.github/actions/plugin-validate@2e0157dd930767521e3f9ed1a7f61a7b59a0576d # v1.0.0
         with:
           path: ${{ github.workspace }}
-          hermes-ref: 8fc0374447313e276f6b9a2764bfc750190c966a
+          hermes-ref: 2e0157dd930767521e3f9ed1a7f61a7b59a0576d
