@@ -28,6 +28,7 @@ egress_direct       = sandbox or agent HTTP to api.bitrefill.com without MCP pro
 egress_mcp_proxy    = wallet HTTP tool → api.bitrefill.com (e.g. Coinbase Wallet MCP web_request)
 egress_none         = chat-only; sandbox no outbound net
 browser_residential = user-network browser (not datacenter)
+webmcp_live         = browser on www.bitrefill.com lists page tools, or window.bitrefill.webmcp defined
 bitrefill_mcp_live  = search-products / buy-products visible (OAuth or API key)
 base_mcp_live       = get_wallets / web_request / initiate_x402_request visible
 ```
@@ -55,10 +56,11 @@ bitrefill_balance   = signed-in MCP/CLI with pre-funded balance
 | Condition | Touchpoint |
 |-----------|------------|
 | `bitrefill_mcp_live` | [../touchpoints/mcp.md](../touchpoints/mcp.md) |
+| `!bitrefill_mcp_live` ∧ `webmcp_live` | [../touchpoints/webmcp.md](../touchpoints/webmcp.md) |
 | `!bitrefill_mcp_live` ∧ (`egress_mcp_proxy` ∨ `egress_direct`) ∧ guest/USDC | [../touchpoints/x402.md](../touchpoints/x402.md) Path 1 (JWT) |
 | `exec_available` ∧ `!bitrefill_mcp_live` | [../touchpoints/cli.md](../touchpoints/cli.md) |
 | `egress_direct` ∧ no MCP | [../touchpoints/api.md](../touchpoints/api.md) |
-| browse-only ∧ `browser_residential` | [../touchpoints/browse.md](../touchpoints/browse.md) |
+| browse-only ∧ `browser_residential` ∧ `!webmcp_live` | [../touchpoints/browse.md](../touchpoints/browse.md) |
 | else | send user `bitrefill.com` link |
 
 **Hermes override:** detect before OpenClaw (Hermes hosts keep `~/.openclaw/` after an import) → [hermes.md](hermes.md). Connector when an `mcp__bitrefill__*` tool or a deferred `bitrefill` server is listed, else guest CLI via `terminal`; Hermes asks before every connector order, never route around it; a wallet the agent has pays the invoice after the confirm, under its own approvals and caps; one that pays only x402 (AgentCash) runs the whole order on x402 checkout.

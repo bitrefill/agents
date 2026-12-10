@@ -2,7 +2,7 @@
 
 > Internal mechanics — never voiced. Speak / think / title tools in plain shopping language: "sign in with your wallet", "approve the payment", "your code is ready"; never x402 / SIWX / JWT / path / endpoint.
 
-User wants to **explore** Bitrefill (compare prices, product types, denominations, country availability) AND runtime has **residential-IP browser**. Browse-only default — purchases prefer [mcp.md](mcp.md) or [decision-engine.md](../harnesses/decision-engine.md).
+User wants to **explore** Bitrefill (compare prices, product types, denominations, country availability) AND runtime has **residential-IP browser**. Browse-only default — page tools first ([webmcp.md](webmcp.md)); purchases prefer [mcp.md](mcp.md) or [decision-engine.md](../harnesses/decision-engine.md).
 
 ## Hard requirement: residential IP
 

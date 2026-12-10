@@ -2,10 +2,10 @@
 name: bitrefill
 description: "Use when the user wants to browse or buy gift cards, mobile top-ups or eSIMs on Bitrefill, or manage Bitrefill orders. Detect available shopping and payment tools, check regional availability and pricing, and confirm purchases with the user. Do not activate for unrelated cryptocurrency, wallet or payment requests."
 license: MIT
-compatibility: "Routes by harness × touchpoint × wallet. Touchpoints: Bitrefill MCP (OAuth), x402 REST (wallet HTTP → api.bitrefill.com), CLI ≥0.3.0, v2 REST, residential browse. Wallets: Bitrefill balance + agent wallets (wallet matrix). Harness guides: OpenClaw, Claude Chat, Grok Bot/Cursor, Hermes."
+compatibility: "Routes by harness × touchpoint × wallet. Touchpoints: Bitrefill MCP (OAuth), x402 REST (wallet HTTP → api.bitrefill.com), CLI ≥0.3.0, v2 REST, WebMCP page tools (browser on bitrefill.com), residential browse. Wallets: Bitrefill balance + agent wallets (wallet matrix). Harness guides: OpenClaw, Claude Chat, Grok Bot/Cursor, Hermes."
 metadata:
   author: bitrefill
-  version: "4.1.0"
+  version: "4.2.0"
   homepage: "https://www.bitrefill.com"
   docs: "https://docs.bitrefill.com"
   repository: "https://github.com/bitrefill/agents"
@@ -80,10 +80,11 @@ Cross **harness limits**, **wallet availability**, and **intent** (browse vs buy
 | If | Read |
 | --- | --- |
 | `search-products` / `buy-products` visible (OAuth or API key) | [mcp.md](references/touchpoints/mcp.md) |
+| Harness drives a browser on bitrefill.com | [webmcp.md](references/touchpoints/webmcp.md) — page tools, native or `window.bitrefill.webmcp` |
 | x402 wallet, no Bitrefill account | [x402.md](references/touchpoints/x402.md) — wallet sign-in (Path 1), not pay-per-call |
 | Shell + npm, no Bitrefill MCP | [cli.md](references/touchpoints/cli.md) |
 | Direct HTTP only | [api.md](references/touchpoints/api.md) |
-| Browse-only + residential browser | [browse.md](references/touchpoints/browse.md) |
+| Browse-only + residential browser, page tools unavailable | [browse.md](references/touchpoints/browse.md) |
 | None viable | Send user `bitrefill.com` link |
 
 **Wallet at pay time** — pick best available for the chosen touchpoint → [payment.md](references/wallets/payment.md), [matrix.md](references/wallets/matrix.md). Typical pairings:
@@ -130,6 +131,7 @@ Full safeguards + per-host hardening → [safeguards.md](references/safeguards.m
 | [cli.md](references/touchpoints/cli.md) | Shell + `@bitrefill/cli` ≥ 0.3.0 |
 | [cli-headless-auth.md](references/touchpoints/cli-headless-auth.md) | AgentMail / email-code sign-in |
 | [api.md](references/touchpoints/api.md) | v2 REST — Personal / Business / Affiliate |
+| [webmcp.md](references/touchpoints/webmcp.md) | Browser on bitrefill.com: page tools, native WebMCP or JS |
 | [browse.md](references/touchpoints/browse.md) | Residential browser explore-only |
 
 ### Wallets
