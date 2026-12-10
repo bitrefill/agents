@@ -15,7 +15,7 @@ name: bitrefill
 title: Bitrefill
 repo: https://github.com/bitrefill/agents
 sha: <40-character release commit>
-version: "4.1.0"
+version: "4.2.0"
 description: "Browse and buy gift cards, mobile top-ups and eSIMs from 1,500+ brands in 180+ countries, paid by card, Apple Pay, Google Pay, crypto or Bitrefill balance. Bundles the Bitrefill MCP server and the bitrefill skill. Disclosure — hosted connector: every tool call goes to api.bitrefill.com (remote tool list not covered by the pin), and what the tools return, including orders, gift card codes and saved cards, reaches your model provider and Hermes's session history; buy-products spends real money and Hermes asks before every order; guest checkout runs the Bitrefill CLI from npm through terminal with no Hermes prompt; submit_feedback sends Bitrefill the note with the account id, IP, user agent and country."
 maintainer: Bitrefill
 tier: community
