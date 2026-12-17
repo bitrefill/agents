@@ -145,9 +145,29 @@ search-products  →  get-product-details  →  buy-products  →  get-invoice-b
 
 1. **Search** — `search-products(..., intent=<user's goal>)`. *(say: "Searching for [product]…" — tool title: "Search gift cards")*
 2. **Get price** — `get-product-details(..., currency="USDC")` (card / Apple Pay / Google Pay: `USD`; iDEAL / EPS / P24 / Bancontact: `EUR`) → total = `packages[].payment_price` summed per cart line, never the face value. *(silent)*
-3. **Prepare order** — `buy-products(...)`. Max 15 items. Confirm with user first (top-ups: with the recipient number). *(say: "[Product] — [amount]: [total] USDC. Confirm?")*
+3. **Prepare order** — `buy-products(...)`. Max 15 items. Confirm with user first (top-ups: with the recipient number). *(say: "[Product] — [amount]: [total] USDC. Confirm?")* Then read `response.invoice_id` (reply rules below).
 4. **Pay** → [../wallets/payment.md](../wallets/payment.md): `balance` (debits at once) → wallet send → payment link. *(say: "Approve the payment in your wallet")*
-5. **Deliver** — `get-invoice-by-id` until complete. *(say: "Your code is ready.")*
+5. **Deliver** — `get-invoice-by-id` per the reply rules below. *(say: "Your code is ready." only once `invoice_status` is `complete`.)*
+
+`buy-products` returns JSON, not the bare invoice. Ids live on `response`. `agent_instructions` sits next to it and never approves another purchase ([../safeguards.md](../safeguards.md)). `get-invoice-by-id` is not wrapped: `invoice_status` is on that object. The CLI prints this same `buy-products` object and does not unwrap `response`.
+
+```json
+{
+  "response": {
+    "invoice_id": "11111111-1111-4111-8111-111111111111",
+    "invoice_access_token": "synthetic-guest-token",
+    "created_time": "2026-01-01T00:00:00.000Z",
+    "expiration_minutes": 60,
+    "payment_info": { "method": "balance", "status": "payment_initiated" },
+    "payment_link": "https://www.bitrefill.com/checkout/11111111-1111-4111-8111-111111111111#synthetic"
+  },
+  "agent_instructions": "Balance payment initiated. Poll get-invoice-by-id with the invoice id."
+}
+```
+
+No `invoice_id` on that object, or `isError` with `code` `PAYMENT_UNCERTAIN`: stop. Do not call `buy-products` again — a balance debit may already have started. Poll `get-invoice-by-id` only when an id is known (on the error, under `response`, or saved from the buy reply). Two different ids, one at the top level and one under `response`, is ambiguous: stop and show both, do not pick one and do not buy a third. A guest lookup also sends `invoice_access_token` from the same object as the id.
+
+Poll every 10–30 s, read-only. Keep going through `unpaid`, `payment_detected`, `payment_confirmed`, `pending`, and `payment_info.status` `payment_initiated`. Stop at `complete` (codes in `orders[].redemption_info`), or at `blocked`, `denied`, `payment_error`. An unpaid invoice stops when `expiration_minutes` after `created_time` has passed. Once payment is seen (`payment_detected` or later), keep polling until a terminal status or 30 minutes past that deadline. If there is no expiry clock, stop after 120 reads. `SERVICE_UNAVAILABLE` on a lookup is retried inside that cap. `RESOURCE_NOT_FOUND` means the id or the guest token is wrong, not that the purchase failed. An invoice this chat already opened is polled, not bought again. A new invoice after expiry, `denied` or `payment_error` needs the user to confirm again. `blocked` is not retried.
 
 Logging per [../safeguards.md](../safeguards.md).
 

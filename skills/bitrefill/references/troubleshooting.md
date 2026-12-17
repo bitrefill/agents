@@ -140,11 +140,15 @@ Fix: set the user's `--country`, search by brand name, or drop `--in_stock true`
 
 ### Unpaid invoices missing from list
 
-`list-invoices` returns paid invoices only (`payment_detected`, `payment_confirmed`, `complete`), 20 per page max (follow `next`). `only_paid` is not an option: MCP servers ignore unknown arguments, the CLI rejects it as `unknown option`. Unpaid invoices are read one at a time, and guest invoices never appear in the list, even after sign-in. Check those with `get-invoice-by-id --invoice_id <id>` (guest: also `--invoice_access_token <token>`), using the values from the `buy-products` response. An empty list does not mean nothing is outstanding.
+`list-invoices` returns paid invoices only (`payment_detected`, `payment_confirmed`, `complete`), 20 per page max (follow `next`). `only_paid` is not an option: MCP servers ignore unknown arguments, the CLI rejects it as `unknown option`. Unpaid invoices are read one at a time, and guest invoices never appear in the list, even after sign-in. Check those with `get-invoice-by-id --invoice_id <id>` (guest: also `--invoice_access_token <token>`), using `response.invoice_id` and `response.invoice_access_token` from `buy-products` (top level only if that object is already flat). An empty list does not mean nothing is outstanding. A missing top-level id is not a reason to call `buy-products` again.
+
+### `buy-products` reply has no top-level `invoice_id`
+
+The hosted reply is `{ response, agent_instructions }`. The id is `response.invoice_id`. Reading only the top level finds nothing, and calling `buy-products` again can charge twice. `PAYMENT_UNCERTAIN` (`isError`, that `code`) means the same: poll the id you have, or stop if you have none. Do not buy again. Two different ids is ambiguous — show both, do not pick one. Lookup rules → [touchpoints/mcp.md](touchpoints/mcp.md) § Workflow.
 
 ### `RESOURCE_NOT_FOUND` on `get-invoice-by-id`
 
-Guest: `--invoice_access_token` (from `buy-products`) is missing or wrong. Signed-in: the invoice is a guest purchase or belongs to another account, so pass its token. Also check that the id is the invoice UUID, not a 24-hex order id.
+Guest: `invoice_access_token` (from `response` on `buy-products`) is missing or wrong. Signed-in: the invoice is a guest purchase or belongs to another account, so pass its token. Also check that the id is the invoice UUID, not a 24-hex order id. This is a bad lookup, not a failed purchase.
 
 ## API path
 
@@ -163,7 +167,7 @@ Bad invoice ID. Use the `id` returned by `POST /invoices`.
 
 ### Invoice expired
 
-Unpaid invoices expire (`expiration_minutes` on the invoice) and can't be re-paid. Create a new one.
+Unpaid invoices expire (`expiration_minutes` on the invoice) and can't be re-paid. Stop. A new one needs the user to confirm again.
 
 ## OpenClaw-specific
 
