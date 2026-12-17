@@ -31,7 +31,7 @@ bitrefill buy-products \
   --email "agent@example.com"
 ```
 
-Response: `invoice_id`, `invoice_access_token`, `payment_link`; `payment_info` (address and amount, or Lightning invoice) needs `--return_payment_link false`. Poll `get-invoice-by-id --invoice_id <uuid> --invoice_access_token <token>`. Guests must pass the token; without it the call returns `RESOURCE_NOT_FOUND`. The token and `payment_link` (which embeds the token) unlock the codes, so treat them like a password. Receipt → `--email`. Expiry → `expiration_minutes`.
+Response: `{ response, agent_instructions }`. The CLI prints that object and does not unwrap `response`, so `invoice_id`, `invoice_access_token` and `payment_link` are on `response` (same names at the top level only if the object is already flat). `payment_info` (address and amount, or Lightning invoice) needs `--return_payment_link false`. Poll `get-invoice-by-id --invoice_id <uuid> --invoice_access_token <token>` using the id and token from that object. Guests must pass the token; without it the call returns `RESOURCE_NOT_FOUND`. The token and `payment_link` (which embeds the token) unlock the codes, so treat them like a password. Receipt → `--email`. Expiry → `expiration_minutes`. Reply rules → [mcp.md](mcp.md) § Workflow.
 
 Guest payment: crypto from a wallet (`--return_payment_link false`) or `payment_link`; card / Apple Pay / Google Pay: `--payment_method fiat_card` (or `apple_pay` / `google_pay`) `--billing_address '{"country":"US","city":"…","postal_code":"…","address_line1":"…"}'` (Apple Pay / Google Pay: `country` only) → send `payment_link`. Pay → [../wallets/payment.md](../wallets/payment.md). **`balance` / `cashback` need signed-in account** (below).
 
@@ -217,7 +217,7 @@ Options:
 - **Coupon**: `--coupon_code <code>`; an invalid one fails the purchase.
 - **Balance**: `--balance_currency USD|EUR|BTC` picks the sub-account.
 
-Response: `invoice_id`, `invoice_access_token`, `payment_link`; `payment_info` (`address`, `paymentUri`, `altcoinPrice`) needs `--return_payment_link false`.
+Response: `{ response, agent_instructions }`. The CLI does not unwrap `response`: `invoice_id`, `invoice_access_token`, `payment_link` are on `response`. `payment_info` (`address`, `paymentUri`, `altcoinPrice`) needs `--return_payment_link false`.
 
 **Pay** → [../wallets/payment.md](../wallets/payment.md): a wallet sends to `payment_info`, or `balance` when signed in.
 
@@ -238,7 +238,7 @@ Poll every 10–30 s until `invoice_status: complete`. Codes are in `orders[].re
 
 `invoice_id` + `invoice_access_token` give read access to the codes; handle them per [../safeguards.md](../safeguards.md) § Universal rules.
 
-Invoices expire per `expiration_minutes`. Expired = create new.
+Invoices expire per `expiration_minutes`. Expired = stop. A new invoice needs the user to confirm again.
 
 ## Critical gotchas
 

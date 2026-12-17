@@ -33,7 +33,7 @@ Pay-time routing after touchpoint creates invoice. Wallets → [matrix.md](matri
 
 ### Bitrefill MCP / CLI invoice fields
 
-After `buy-products`:
+After `buy-products`. MCP and the CLI return `{ response, agent_instructions }` and do not unwrap it, so these fields are on `response` (top level only if the object is already flat):
 
 | Field | Use |
 | --- | --- |
