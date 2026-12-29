@@ -5,7 +5,7 @@ license: MIT
 compatibility: "Routes by harness × touchpoint × wallet. Touchpoints: Bitrefill MCP (OAuth), x402 REST (wallet HTTP → api.bitrefill.com), CLI ≥0.3.0, v2 REST, WebMCP page tools (browser on bitrefill.com), residential browse. Wallets: Bitrefill balance + agent wallets (wallet matrix). Harness guides: OpenClaw, Claude Chat, Grok Bot/Cursor, Hermes."
 metadata:
   author: bitrefill
-  version: "4.2.0"
+  version: "4.2.1"
   homepage: "https://www.bitrefill.com"
   docs: "https://docs.bitrefill.com"
   repository: "https://github.com/bitrefill/agents"
@@ -120,7 +120,7 @@ Full safeguards + per-host hardening → [safeguards.md](references/safeguards.m
 | [openclaw.md](references/harnesses/openclaw.md) | OpenClaw Gateway — guest CLI via `exec` |
 | [claude-chat.md](references/harnesses/claude-chat.md) | claude.ai — MCP-first + `show_widget` |
 | [grok-bot.md](references/harnesses/grok-bot.md) | Grok Bot and Cursor — connected account via MCP, else guest CLI |
-| [hermes.md](references/harnesses/hermes.md) | Hermes Agent — connector asks every order, guest CLI via `terminal` |
+| [hermes.md](references/harnesses/hermes.md) | Hermes Agent — connector asks before each tool and every order, guest CLI via `terminal` |
 
 ### Touchpoints
 

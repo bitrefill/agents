@@ -18,7 +18,7 @@ This repository contains Bitrefill agent skills packaged as a portable **Agent P
 /reload-plugins
 ```
 
-Bundled **eCommerce MCP** ([`.mcp.json`](.mcp.json), OAuth on first call). Pin: `/plugin marketplace add bitrefill/agents#v4.2.0`.
+Bundled **eCommerce MCP** ([`.mcp.json`](.mcp.json), OAuth on first call). Pin: `/plugin marketplace add bitrefill/agents#v4.2.1`.
 
 ### Claude Cowork
 
@@ -40,12 +40,12 @@ claude --plugin-dir ./
 
 `/reload-plugins` after edits. Cursor: copy (not symlink) the repo to `~/.cursor/plugins/local/bitrefill`, run **Developer: Reload Window**, check **Customize** lists the skill and the `bitrefill` connector.
 
-Before a release: `claude plugin validate .`. Its warning that this CLAUDE.md is not loaded as plugin context is expected, so CI runs it without `--strict`. Hermes: `hermes plugins validate . --install-deps` (Hermes ≥ 0.22.3); the `com.nousresearch.hermes` gate in `plugin.json` and the Desktop link in `touchpoints/mcp.md` § Hermes Agent carry the same values.
+Before a release: `claude plugin validate .`. Its warning that this CLAUDE.md is not loaded as plugin context is expected, so CI runs it without `--strict`. Hermes: `hermes plugins validate . --install-deps` (Hermes ≥ 1.0.0); the `com.nousresearch.hermes` gate in `plugin.json` and the Desktop link in `touchpoints/mcp.md` § Hermes Agent carry the same values.
 
 ## Repository Structure
 
 ```
-plugin.json            # Portable identity, OpenAI metadata, Hermes per-order spend limit
+plugin.json            # Portable identity, OpenAI metadata, Hermes trust + per-order spend limit
 mcp.json               # Portable MCP configuration
 .codex-plugin/
   plugin.json          # Codex compatibility fallback
