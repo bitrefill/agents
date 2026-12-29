@@ -7,7 +7,7 @@ A unified, capability-aware agent skill for [Bitrefill](https://www.bitrefill.co
 | Item | Status |
 |------|--------|
 | Repo | `bitrefill/agents` on GitHub |
-| Skill | `bitrefill` v4.2.0 — capability-aware shopping and payment routing |
+| Skill | `bitrefill` v4.2.1 — capability-aware shopping and payment routing |
 | Plugin | Portable [plugin.json](plugin.json) + [mcp.json](mcp.json); compatibility manifests for Codex, Claude Code / Cowork (`.claude-plugin/`) and Cursor / Grok Bot (`.cursor-plugin/`); all bundle the [eCommerce MCP](https://docs.bitrefill.com/docs/ecommerce-mcp) |
 | Spec | [Agent Skills](https://agentskills.io/specification) compliant |
 
@@ -27,7 +27,7 @@ OpenAI public-directory review is separate. Bitrefill supports digital-goods pur
 /reload-plugins
 ```
 
-Registers the **bitrefill** skill and eCommerce MCP ([`.mcp.json`](.mcp.json)); OAuth on first MCP call. Pin: `/plugin marketplace add bitrefill/agents#v4.2.0`.
+Registers the **bitrefill** skill and eCommerce MCP ([`.mcp.json`](.mcp.json)); OAuth on first MCP call. Pin: `/plugin marketplace add bitrefill/agents#v4.2.1`.
 
 Update from your shell, or in a session with `/plugin` → **Installed** → **bitrefill** → **Update now**, then `/reload-plugins`:
 
@@ -50,17 +50,11 @@ hermes plugins install bitrefill --enable
 hermes mcp login bitrefill
 ```
 
-Hermes 0.22.3–0.23.x signs in with this line instead of `mcp login`:
-
-```bash
-hermes mcp add bitrefill --url https://api.bitrefill.com/mcp --auth oauth --connect-timeout 300
-```
-
 ```mermaid
 flowchart TD
   A["Install the plugin"] --> B["Ask Hermes to buy"]
   B --> C{"Bitrefill account connected?"}
-  C -- yes --> M["Bitrefill connector:<br/>Hermes asks before each order"]
+  C -- yes --> M["Bitrefill connector:<br/>Hermes asks before each tool,<br/>and before every order"]
   C -- no --> Q{"Connect your account<br/>or continue as guest?"}
   Q -- "connect (sign in on the Hermes machine)" --> M
   Q -- guest --> W{"Agent's wallet"}
@@ -78,8 +72,13 @@ Every route quotes the total first and waits for your yes.
 
 `bitrefill` is the Hermes plugin catalog entry: root [`plugin.json`](plugin.json) + [`mcp.json`](mcp.json) give Hermes the skill and the Bitrefill connector.
 
-- **Approvals.** Each order is priced above the chat's spend limit, so Hermes asks before every order, also under `/yolo`, and each answer covers only that order. No other Bitrefill tool asks: searches, prices and order lookups run freely. Cron and other unattended runs never buy. That prompt comes from the plugin, so after `mcp add` run `hermes mcp remove bitrefill` before you disable or remove it.
-- **Sign-in.** `mcp login` (or `mcp add`) signs in with your Bitrefill account over OAuth, and Hermes stores the tokens per profile. Sign in on the Hermes machine, never in chat; SSH and Hermes Desktop → [mcp.md](skills/bitrefill/references/touchpoints/mcp.md) § Hermes Agent. Until you sign in, Hermes logs at startup that the `bitrefill` connector returned 401; that is expected.
+- **Orders.** Hermes asks before every order, also under `/yolo`, and each answer covers only that order. Cron and other unattended runs never buy.
+- **Other tools.** Hermes asks before each other Bitrefill tool, searches included, until you allow it for the session or always. `/yolo` skips these prompts.
+  - Safe to always allow: `search-products`, `get-product-details`, `list-invoices`, `get-invoice-by-id`, `get-balances`, `list-saved-fiat-cards`, `list_help_articles`, `search_help_articles`, `get_help_article`.
+  - Allow once each time: `update-order`, `submit-prepayment-step`, `submit_feedback`.
+  - Gateway: "always" covers every chat of the profile, so keep it to `search-products` and `get-product-details`.
+  - Cron can use only the lookups you always allow.
+- **Sign-in.** `mcp login` signs in with your Bitrefill account over OAuth, and Hermes stores the tokens per profile. Sign in on the Hermes machine, never in chat; SSH and Hermes Desktop → [mcp.md](skills/bitrefill/references/touchpoints/mcp.md) § Hermes Agent. Until you sign in, Hermes logs at startup that the `bitrefill` connector returned 401; that is expected.
 - **Chat apps.** Every chat of a signed-in profile (Telegram, Discord…) shares its Bitrefill account, so the skill buys with it only in a local session (CLI, TUI, Desktop). In a chat app it only searches and quotes from your account (never balances, orders or codes) and checks out as a guest. On the gateway, allow only yourself: Hermes's session search lets any allowed user read earlier sessions, codes included.
 - **Guest checkout.** Without sign-in the skill runs `npx -y @bitrefill/cli@0.3.0` in the terminal. It needs Node.js, downloads the CLI and its dependencies from npm into the npm cache, sends your email to api.bitrefill.com and keeps a guest token in `~/.config/bitrefill-cli/`. There is no Hermes prompt, since it only opens invoices you pay by link or crypto.
 - **Wallets.** If the agent has a crypto wallet (a wallet MCP or CLI), the skill pays crypto invoices from it after your yes; a wallet that only pays x402 (AgentCash) runs the whole order on Bitrefill's x402 checkout, signed in with the wallet's address. That wallet's own approvals and caps decide whether it asks again, and in a chat app the yes comes from whoever is in the chat. The skill's wallet sign-in scripts are for other hosts.
@@ -203,8 +202,8 @@ Build and validate with Python 3.13 or newer:
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
-python scripts/package_plugin.py --tag v4.2.0
-python scripts/package_plugin.py --validate dist/bitrefill.zip --tag v4.2.0
+python scripts/package_plugin.py --tag v4.2.1
+python scripts/package_plugin.py --validate dist/bitrefill.zip --tag v4.2.1
 ```
 
 The release workflow validates tagged versions, packages the complete plugin as `bitrefill.zip`, and publishes it with `SHA256SUMS`. It excludes marketplace catalogs, development files and credentials. Keep versions synchronized across the portable, Codex, Claude and Cursor manifests, marketplace metadata and skill metadata.
